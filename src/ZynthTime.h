@@ -5,6 +5,7 @@
 // Date:       2/11/2026
 //#######################################################################
 #pragma once
+#include <Arduino.h>
 
 //#####################################
 // Usefull multipliers
@@ -20,7 +21,7 @@ class ZYNTH_TIME_C
 private:
     uint64_t    _RunTime;                   // total run time
     uint64_t    _EndTime;                   // Time stanp and end of execution loop
-    float       _DeltaTimeMicro;            // µSec interval
+    float       _DeltaTimeMicro;            // uSec interval
     float       _DeltaTimeMilli;            // mSec interval
     float       _DeltaTimeMilliAverage;     // Average run time in mSec
     float       _DeltaExecutionAverage;     // Exec time of Zynth based code average over time
