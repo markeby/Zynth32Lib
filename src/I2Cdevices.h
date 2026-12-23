@@ -129,7 +129,6 @@ namespace ZYNTH_I2C
         void     Write9536          (I2C_BOARD_T& board);
         void     ReadPageEeprom     (I2C_LOCATION_T& loc, int paddress, uint8_t* dest);
         void     WritePageEeprom    (I2C_LOCATION_T& loc, uint8_t* source, int paddress);
-        uint8_t  DecodeIndex1115    (uint8_t index);
         void     Init1115           (I2C_LOCATION_T& loc);
         void     Start1115          (I2C_DEVICE_T& device);
         bool     ValidateDevice     (ushort board);

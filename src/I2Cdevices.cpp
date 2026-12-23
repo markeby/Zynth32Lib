@@ -13,7 +13,7 @@
 #include <Debug.h>
 
 // local file needed for only this source file
-#include "ADS1115.h"
+#include "internal/ADS1115_Registers.h"
 
 using namespace ZYNTH_I2C;
 
@@ -140,7 +140,7 @@ void I2C_INTERFACE_C::BuildTables (I2C_LOCATION_T* plocation)
                 {
                 _pDevice[at_dev].pBoard   = &(_pBoard[zb]);
                 _pDevice[at_dev].pAtoD    = &(brd.AtoD[zd]);
-                _pDevice[at_dev].DtoAain  = DecodeIndex1115 (zd);
+                _pDevice[at_dev].DtoAain  = zd;
                 _pDevice[at_dev].Index = zd;
                 }
             }
@@ -298,13 +298,6 @@ void I2C_INTERFACE_C::WriteRegisterWord (uint8_t port, uint8_t addr, uint16_t da
     }
 
 //#######################################################################
-uint8_t I2C_INTERFACE_C::DecodeIndex1115 (uint8_t index)
-    {
-    static uint8_t ain[4] = { ADS1115_MUX_AIN0_GND, ADS1115_MUX_AIN1_GND, ADS1115_MUX_AIN2_GND, ADS1115_MUX_AIN3_GND };
-    return (ain[index]);
-    }
-
-//#######################################################################
 void I2C_INTERFACE_C::Init47FXBX8 (I2C_LOCATION_T &loc)
     {
     static uint8_t p = 0x09 << 3;       // value for volitaile power down
@@ -385,9 +378,9 @@ void I2C_INTERFACE_C::Init9536 (I2C_LOCATION_T &loc)
 void I2C_INTERFACE_C::Init1115 (I2C_LOCATION_T &loc)
     {
     BusMux (loc);
-    WriteRegisterWord (loc.Port, ADS1115_CONFIG_REG_ADDR, ADS1115_CONFIG_REG_DEF & ~(1 << ADS1115_OS_FLAG_POS));
-    WriteRegisterWord (loc.Port, ADS1115_LOW_TRESH_REG_ADDR, ADS1115_LOW_TRESH_REG_DEF);
-    WriteRegisterWord (loc.Port, ADS1115_HIGH_TRESH_REG_ADDR, ADS1115_HIGH_TRESH_REG_DEF);
+    WriteRegisterWord (loc.Port, ADS1115_REG::CONFIG, ADS1115_REG::CONFIG_RESET & ~ADS1115_REG::START_OR_READY);
+    WriteRegisterWord (loc.Port, ADS1115_REG::LO_THRESH, ADS1115_REG::LO_THRESH_RESET);
+    WriteRegisterWord (loc.Port, ADS1115_REG::HI_THRESH, ADS1115_REG::HI_THRESH_RESET);
     _AtoD_loopDevice = 0;
     }
 
@@ -395,18 +388,14 @@ void I2C_INTERFACE_C::Init1115 (I2C_LOCATION_T &loc)
 void I2C_INTERFACE_C::Start1115 (I2C_DEVICE_T& device)
     {
     I2C_LOCATION_T& loc = device.pBoard->Board;
-    uint16_t val =
-          (ADS1115_OS_START_SINGLE       << ADS1115_OS_FLAG_POS)        \
-       |  (device.DtoAain                << ADS1115_MUX0_DAT_POS)       \
-       |  (ADS1115_PGA_6_144             << ADS1115_PGA0_DAT_POS)       \
-       |  (ADS1115_MODE_SINGLE           << ADS1115_MODE_FLAG_POS)      \
-       |  (ADS1115_DR_128_SPS            << ADS1115_DR0_DAT_POS)        \
-       |  (ADS1115_COMP_MODE_TRADITIONAL << ADS1115_COMP_MODE_FLAG_POS) \
-       |  (ADS1115_COMP_POL_LOW          << ADS1115_COMP_POL_FLAG_POS)  \
-       |  (ADS1115_COMP_LAT_NO_LATCH     << ADS1115_COMP_LAT_FLAG_POS)  \
-       |  (ADS1115_COMP_QUE_DISABLE      << ADS1115_COMP_QUE0_DAT_POS);
+    uint16_t val = ADS1115_REG::START_OR_READY
+                 | ADS1115_REG::InputToGround (device.DtoAain)
+                 | ADS1115_REG::RANGE_6V144
+                 | ADS1115_REG::SINGLE_SHOT
+                 | ADS1115_REG::RATE_128_SPS
+                 | ADS1115_REG::COMPARATOR_OFF;
 
-    WriteRegisterWord (loc.Port, ADS1115_CONFIG_REG_ADDR, val);
+    WriteRegisterWord (loc.Port, ADS1115_REG::CONFIG, val);
     }
 
 //#######################################################################
@@ -858,10 +847,10 @@ void I2C_INTERFACE_C::Loop ()
         I2C_LOCATION_T& loc = _pDevice[_AtoD_loopDevice].pBoard->Board;
 
         BusMux (loc);
-        val = ReadRegister16 (loc.Port, ADS1115_CONFIG_REG_ADDR);
-        if ( val & (1 << ADS1115_OS_FLAG_POS) )
+        val = ReadRegister16 (loc.Port, ADS1115_REG::CONFIG);
+        if ( val & ADS1115_REG::START_OR_READY )
             {
-            val = ReadRegister16 (loc.Port, ADS1115_CONVERSION_REG_ADDR);
+            val = ReadRegister16 (loc.Port, ADS1115_REG::CONVERSION);
             _CallbackAtoD (val);
             }
         }
