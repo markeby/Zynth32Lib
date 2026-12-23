@@ -482,7 +482,7 @@ void I2C_INTERFACE_C::Write857x (I2C_BOARD_T& board)
     String str;
     if ( _DebugI2C )
         {
-        for (uint8_t z;  z < board.NumberDigital;  z++)
+        for (uint8_t z = 0;  z < board.NumberDigital;  z++)
             str += ( ((board.BitWord >> z) & 1) ) ? " 1" : " 0";
         }
     DBGDIG ("%d:%d:%#3.3x%c write %s  %s",
@@ -507,7 +507,7 @@ void I2C_INTERFACE_C::Write23008 (I2C_BOARD_T& board)
     String str;
     if ( _DebugI2C )
         {
-        for (uint8_t z;  z < board.NumberDigital;  z++)
+        for (uint8_t z = 0;  z < board.NumberDigital;  z++)
             str += ( ((board.BitWord >> z) & 1) ) ? " 1" : " 0";
         }
     DBGDIG ("%d:%d:%#3.3x%c write %s  %s",
@@ -531,7 +531,7 @@ void I2C_INTERFACE_C::Write9536 (I2C_BOARD_T& board)
     String str;
     if ( _DebugI2C )
         {
-        for (uint8_t z;  z < board.NumberDigital;  z++)
+        for (uint8_t z = 0;  z < board.NumberDigital;  z++)
             str += ( ((board.BitWord >> z) & 3) ) ? " 1" : " 0";
         }
     DBGDIG ("%d:%d:%#3.3x%c write %s  %s",
@@ -851,7 +851,8 @@ void I2C_INTERFACE_C::Loop ()
         if ( val & ADS1115_REG::START_OR_READY )
             {
             val = ReadRegister16 (loc.Port, ADS1115_REG::CONVERSION);
-            _CallbackAtoD (val);
+            if ( _CallbackAtoD != nullptr )
+                _CallbackAtoD (val);
             }
         }
     }

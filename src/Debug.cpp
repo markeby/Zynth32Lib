@@ -181,7 +181,7 @@ void BootDebug ()
             break;
 
         default:
-            printf ("%s $d\n", esp_rst_not_known, (uint32_t)reason);
+            printf ("%s %d\n", esp_rst_not_known, (int)reason);
             return;
         }
     printf ("\n    ************** %s **************\n\n", str);

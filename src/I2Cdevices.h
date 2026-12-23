@@ -88,7 +88,7 @@ namespace ZYNTH_I2C
             int             Size;
             uint16_t*       pAtoD;
             uint8_t         DtoAain;
-            I2C_DEVICE_S () : pBoard (nullptr), pDtoA (nullptr), pDigital (nullptr), Index (0), pAtoD (nullptr), DtoAain (0) {}
+            I2C_DEVICE_S () : pBoard (nullptr), pDtoA (nullptr), pDigital (nullptr), Index (0), Size (0), pAtoD (nullptr), DtoAain (0) {}
             } I2C_DEVICE_T;
 
         I2C_BOARD_T*    _pBoard;
