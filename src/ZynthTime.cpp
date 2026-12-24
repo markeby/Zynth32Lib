@@ -15,7 +15,7 @@
 
 //#######################################################################
     ZYNTH_TIME_C::ZYNTH_TIME_C () : _RunTime (0), _EndTime (0), _DeltaTimeMicro (0.0f), _DeltaTimeMilli (0.0f),  _DeltaTimeMilliAverage (0.0f),
-                                    _DeltaExecutionAverage (0.0f),  _LongestTimeMilli (0.0f), _FailAlert  (false),  _SkipLongest (1000), _HeartBeatGPIO (2)
+                                    _LongestTimeMilli (0.0f), _FailAlert  (false),  _SkipLongest (1000), _HeartBeatGPIO (2)
     {
     }
 
@@ -80,15 +80,6 @@ void ZYNTH_TIME_C::Begin (uint8_t val, bool state)
 //    pinMode      (_HeartBeatGPIO, OUTPUT_OPEN_DRAIN);
     pinMode      (_HeartBeatGPIO, OUTPUT);
     digitalWrite (_HeartBeatGPIO, !_HeartBeatOn);      // LED off
-    }
-
-//#######################################################################
-void ZYNTH_TIME_C::End (void)
-    {
-    _EndTime = esp_timer_get_time ();
-    float   zf = _EndTime - _RunTime;
-
-    _DeltaExecutionAverage = (_DeltaExecutionAverage + MICRO_TO_MILLI (zf)) / 2;
     }
 
 //#######################################################################

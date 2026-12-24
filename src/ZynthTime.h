@@ -42,7 +42,6 @@ private:
     float       _DeltaTimeMicro;            ///< Time between the last two calls to Start in uSec
     float       _DeltaTimeMilli;            ///< Same in mSec
     float       _DeltaTimeMilliAverage;     ///< Average time between calls to Start in mSec
-    float       _DeltaExecutionAverage;     ///< Average time from Start to End in mSec
     float       _LongestTimeMilli;          ///< Longest time between calls to Start in mSec
     bool        _FailAlert;                 ///< The LED shows a failure
     int         _SkipLongest;               ///< Number of passes still to leave out of the longest time
@@ -111,16 +110,6 @@ public:
 
     //#######################################################################
     /**
-     * @brief Get the average time from Start to End, which is the time the code itself takes.
-     * @return Time in milliseconds.  Recent passes count the most.
-     */
-    float DeltaTimeExecAvg ()
-        {
-        return (_DeltaExecutionAverage);
-        }
-
-    //#######################################################################
-    /**
      * @brief Get the longest time between calls to Start, then clear it and both averages.
      * @details Passes of 100 ms or more are left out.
      * @return Time in milliseconds.
@@ -130,7 +119,6 @@ public:
         float zf               = _LongestTimeMilli;
         _LongestTimeMilli      = 0.0f;
         _DeltaTimeMilliAverage = 0.0f;
-        _DeltaExecutionAverage = 0.0f;
         return (zf);
         }
 
