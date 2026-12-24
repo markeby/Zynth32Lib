@@ -4,11 +4,13 @@
 // Creator:    markeby
 // Date:       3/17/2023
 //#######################################################################
-//#include <Arduino.h>
-#include <Streaming.h>
+/**
+ * @file Debug.cpp
+ * @brief Implementation of the debug and error messages.
+ * @copyright MIT License.  See the LICENSE file.
+ */
 #include <vector>
 #include "Debug.h"
-using namespace std;
 
 bool __Debug_Off__ = false;
 
@@ -19,43 +21,28 @@ void DebugDisable (bool state)
     }
 
 //#######################################################################
-const String vFormat (const char *const zcFormat, ...)
+const String vsFormat (const char *const zcFormat, va_list args)
     {
-    // initialize use of the variable argument array
-    va_list vaArgs;
-    va_start (vaArgs, zcFormat);
+    va_list measure;                    // measuring uses up a va_list, so work on a copy
+    va_copy (measure, args);
+    int length = vsnprintf (nullptr, 0, zcFormat, measure);
+    va_end (measure);
+    if ( length < 0 )                   // bad format string
+        return (String ());
 
-    // reliably acquire the size  from a copy of the variable argument array
-    // and a functionally reliable call to mock the formatting
-    va_list vaArgsCopy;
-    va_copy (vaArgsCopy, vaArgs);
-    const int iLen = vsnprintf (NULL, 0, zcFormat, vaArgsCopy);
-    va_end (vaArgsCopy);
-
-    // return a formatted string without risking memory mismanagement
-    // and without assuming any compiler or platform specific behavior
-    vector<char> zc (iLen + 1);
-    vsnprintf (zc.data (), zc.size (), zcFormat, vaArgs);
-    va_end (vaArgs);
-    return (String (zc.data (), iLen));
+    std::vector<char> text (length + 1);
+    vsnprintf (text.data (), text.size (), zcFormat, args);
+    return (String (text.data ()));
     }
 
 //#######################################################################
-const String vsFormat (const char *const zcFormat, va_list args)
+const String vFormat (const char *const zcFormat, ...)
     {
-    // reliably acquire the size  from a copy of the variable argument array
-    // and a functionally reliable call to mock the formatting
-    va_list vaArgsCopy;
-    va_copy (vaArgsCopy, args);
-    const int iLen = vsnprintf (NULL, 0, zcFormat, vaArgsCopy);
-    va_end (vaArgsCopy);
-
-    // return a formatted string without risking memory mismanagement
-    // and without assuming any compiler or platform specific behavior
-    vector<char> zc (iLen + 1);
-    vsnprintf (zc.data (), zc.size (), zcFormat, args);
+    va_list args;
+    va_start (args, zcFormat);
+    String str = vsFormat (zcFormat, args);
     va_end (args);
-    return (String (zc.data (), iLen));
+    return (str);
     }
 
 //#######################################################################
@@ -70,7 +57,8 @@ void DebugMsg (const char* label, uint8_t index, const char *const fmt, ...)
     else
         str = "[" + String (label) + "-" + String (index) + "] ";
     str += vsFormat (fmt, ap);
-    Serial << str << endl;
+    va_end (ap);
+    Serial.println (str);
     }
 
 //#######################################################################
@@ -81,7 +69,8 @@ void DebugMsgN (const char* label, uint8_t index, String name,  const char *cons
 
     String str = "[" + String (label) + "-" + String (index) + "]{";
     str += name + "} " + vsFormat (fmt, ap);
-    Serial << str << endl;
+    va_end (ap);
+    Serial.println (str);
     }
 
 //#######################################################################
@@ -92,7 +81,8 @@ void DebugMsgF (const char* label, uint8_t index, String name, char* flag, const
 
     String str = "[" + String (label) + "-" + String (index) + "]{" + name;
     str += "} - " + String (flag) + " - " + vsFormat (fmt, ap);
-    Serial << str << endl;
+    va_end (ap);
+    Serial.println (str);
     }
 
 //#######################################################################
@@ -102,7 +92,8 @@ void ErrorMsg (const char* label, const char* func, const char* const fmt, ...)
     va_start (ap, fmt);
     String str = "ERROR >> [" + String (label) + "] {" + String (func) + "} ";
     str += vsFormat (fmt, ap);
-    Serial << str << endl;
+    va_end (ap);
+    Serial.println (str);
     }
 
 //#######################################################################
@@ -133,17 +124,20 @@ char* ErrorStringI2C (int err)
     }
 
 //#######################################################################
-static const char* esp_rst_unknown      = "Reset reason not determined";
-static const char* esp_rst_poweron      = "Reset power-on";
-static const char* esp_rst_sw           = "Software reset esp_restart";
-static const char* esp_rst_panic        = "Software reset exception/panic";
-static const char* esp_rst_int_wdt      = "Reset interrupt watchdog";
-static const char* esp_rst_task_wdt     = "Reset task watchdog";
-static const char* esp_rst_wdt          = "Reset other watchdogs";
-static const char* esp_rst_deepsleep    = "Reset exiting deep sleep";
-static const char* esp_rst_brownout     = "Brownout reset";
-static const char* esp_rst_sdio         = "Reset over SDIO";
-static const char* esp_rst_not_known    = "Reset uknown reason";
+/// @name Texts for the reset reasons
+/// @{
+static const char* esp_rst_unknown      = "Reset reason not determined";      ///< Text for ESP_RST_UNKNOWN
+static const char* esp_rst_poweron      = "Reset power-on";                   ///< Text for ESP_RST_POWERON
+static const char* esp_rst_sw           = "Software reset esp_restart";       ///< Text for ESP_RST_SW
+static const char* esp_rst_panic        = "Software reset exception/panic";   ///< Text for ESP_RST_PANIC
+static const char* esp_rst_int_wdt      = "Reset interrupt watchdog";         ///< Text for ESP_RST_INT_WDT
+static const char* esp_rst_task_wdt     = "Reset task watchdog";              ///< Text for ESP_RST_TASK_WDT
+static const char* esp_rst_wdt          = "Reset other watchdogs";            ///< Text for ESP_RST_WDT
+static const char* esp_rst_deepsleep    = "Reset exiting deep sleep";         ///< Text for ESP_RST_DEEPSLEEP
+static const char* esp_rst_brownout     = "Brownout reset";                   ///< Text for ESP_RST_BROWNOUT
+static const char* esp_rst_sdio         = "Reset over SDIO";                  ///< Text for ESP_RST_SDIO
+static const char* esp_rst_not_known    = "Reset uknown reason";              ///< Text for any other reason
+/// @}
 
 //#######################################################################
 void BootDebug ()
@@ -195,7 +189,7 @@ void BootDebug ()
             break;
 
         default:
-            printf ("%s $d\n", esp_rst_not_known, (uint32_t)reason);
+            printf ("%s %d\n", esp_rst_not_known, (int)reason);
             return;
         }
     printf ("\n    ************** %s **************\n\n", str);

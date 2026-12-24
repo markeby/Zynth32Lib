@@ -4,6 +4,11 @@
 // Creator:    markeby
 // Date:       2/11/2026
 //#######################################################################
+/**
+ * @file ZynthTime.cpp
+ * @brief Implementation of ZYNTH_TIME_C.
+ * @copyright MIT License.  See the LICENSE file.
+ */
 #include <Arduino.h>
 #include <ZynthTime.h>
 
@@ -82,7 +87,7 @@ void ZYNTH_TIME_C::End (void)
     _EndTime = micros ();
     float   zf = _EndTime - _RunTime;
 
-    _DeltaExecutionAverage = (_DeltaExecutionAverage + zf) * 0.0005f;
+    _DeltaExecutionAverage = (_DeltaExecutionAverage + MICRO_TO_MILLI (zf)) / 2;
     }
 
 //#######################################################################

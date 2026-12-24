@@ -56,7 +56,7 @@
             Name="Headers"
             Filters="*.h"
             GUID="{78677874-AE1B-4DBA-8D22-F7304D349B31}">
-            <F N="src/ADS1115.h"/>
+            <F N="src/internal/ADS1115_Registers.h"/>
             <F N="src/Debug.h"/>
             <F N="src/Envelope.h"/>
             <F N="src/I2Cdevices.h"/>

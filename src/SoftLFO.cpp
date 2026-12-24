@@ -1,4 +1,9 @@
 //#######################################################################
+/**
+ * @file SoftLFO.cpp
+ * @brief Implementation of SOFT_LFO_C and LFO_STACK_C.
+ * @copyright MIT License.  See the LICENSE file.
+ */
 //host libraries
 #include <Arduino.h>
 #include <deque>
@@ -10,8 +15,9 @@
 
 #include "SoftLFO.h"
 
-// multiplier to get 127 to 4095 as a 12 bit D to A equivalent
+/// Multiplier that turns a MIDI value of 127 into 4095 for a 12 bit D/A.  Not used at present.
 #define MIDI_MULTIPLIER     32.245
+/// Largest value of a 12 bit D/A.  Not used at present.
 #define ANALOG_MAX          4095
 
 //#######################################################################

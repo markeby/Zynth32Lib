@@ -4,6 +4,11 @@
 // Creator:    markeby
 // Date:       9/4/2023
 //#######################################################################
+/**
+ * @file I2Cdevices.cpp
+ * @brief Implementation of ZYNTH_I2C::I2C_INTERFACE_C.
+ * @copyright MIT License.  See the LICENSE file.
+ */
 //host libraries
 #include <Arduino.h>
 #include <Wire.h>
@@ -13,18 +18,22 @@
 #include <Debug.h>
 
 // local file needed for only this source file
-#include "ADS1115.h"
+#include "internal/ADS1115_Registers.h"
 
 using namespace ZYNTH_I2C;
 
 #ifdef DEBUG_SYNTH
-static const char* LabelDA = "I2C-DA";
-static const char* LabelAD = "I2C-AD";
-static const char* LabelDI = "I2C-DI";
-static const char* LabelMX = "I2C-MUX";
+static const char* LabelDA = "I2C-DA";      ///< Label for D/A messages
+static const char* LabelAD = "I2C-AD";      ///< Label for A/D messages
+static const char* LabelDI = "I2C-DI";      ///< Label for digital output messages
+static const char* LabelMX = "I2C-MUX";     ///< Label for multiplexer messages
+/// Debug message for D/A work.
 #define DBGDA(args...) {if(_DebugI2C){DebugMsg(LabelDA,DEBUG_NO_INDEX,args);}}
+/// Debug message for A/D and register work.
 #define DBGAD(args...) {if(_DebugI2C){DebugMsg(LabelAD,DEBUG_NO_INDEX,args);}}
+/// Debug message for digital output work.
 #define DBGDIG(args...) {if(_DebugI2C){DebugMsg(LabelDI,DEBUG_NO_INDEX,args);}}
+/// Debug message for multiplexer work.
 #define DBGMUX(args...) {if(_DebugI2C){DebugMsg(LabelMX,DEBUG_NO_INDEX,args);}}
 #else
 #define DBGDA(args...)
@@ -32,8 +41,10 @@ static const char* LabelMX = "I2C-MUX";
 #define DBGDIG(args...)
 #define DBGMUX(args...)
 #endif
-static const char* LabelError = "I2C";
+static const char* LabelError = "I2C";      ///< Label for error messages
+/// Error message with the name of the function.
 #define ERROR(args...) {ErrorMsg (LabelError, __FUNCTION__, args);}
+/// Error message that is only shown when debug output is on.
 #define DBGERROR(args...) {if(_DebugI2C){ErrorMsg (LabelError, __FUNCTION__, args);}}
 
 //#######################################################################
@@ -140,7 +151,7 @@ void I2C_INTERFACE_C::BuildTables (I2C_LOCATION_T* plocation)
                 {
                 _pDevice[at_dev].pBoard   = &(_pBoard[zb]);
                 _pDevice[at_dev].pAtoD    = &(brd.AtoD[zd]);
-                _pDevice[at_dev].DtoAain  = DecodeIndex1115 (zd);
+                _pDevice[at_dev].DtoAain  = zd;
                 _pDevice[at_dev].Index = zd;
                 }
             }
@@ -298,13 +309,6 @@ void I2C_INTERFACE_C::WriteRegisterWord (uint8_t port, uint8_t addr, uint16_t da
     }
 
 //#######################################################################
-uint8_t I2C_INTERFACE_C::DecodeIndex1115 (uint8_t index)
-    {
-    static uint8_t ain[4] = { ADS1115_MUX_AIN0_GND, ADS1115_MUX_AIN1_GND, ADS1115_MUX_AIN2_GND, ADS1115_MUX_AIN3_GND };
-    return (ain[index]);
-    }
-
-//#######################################################################
 void I2C_INTERFACE_C::Init47FXBX8 (I2C_LOCATION_T &loc)
     {
     static uint8_t p = 0x09 << 3;       // value for volitaile power down
@@ -385,9 +389,9 @@ void I2C_INTERFACE_C::Init9536 (I2C_LOCATION_T &loc)
 void I2C_INTERFACE_C::Init1115 (I2C_LOCATION_T &loc)
     {
     BusMux (loc);
-    WriteRegisterWord (loc.Port, ADS1115_CONFIG_REG_ADDR, ADS1115_CONFIG_REG_DEF & ~(1 << ADS1115_OS_FLAG_POS));
-    WriteRegisterWord (loc.Port, ADS1115_LOW_TRESH_REG_ADDR, ADS1115_LOW_TRESH_REG_DEF);
-    WriteRegisterWord (loc.Port, ADS1115_HIGH_TRESH_REG_ADDR, ADS1115_HIGH_TRESH_REG_DEF);
+    WriteRegisterWord (loc.Port, ADS1115_REG::CONFIG, ADS1115_REG::CONFIG_RESET & ~ADS1115_REG::START_OR_READY);
+    WriteRegisterWord (loc.Port, ADS1115_REG::LO_THRESH, ADS1115_REG::LO_THRESH_RESET);
+    WriteRegisterWord (loc.Port, ADS1115_REG::HI_THRESH, ADS1115_REG::HI_THRESH_RESET);
     _AtoD_loopDevice = 0;
     }
 
@@ -395,18 +399,14 @@ void I2C_INTERFACE_C::Init1115 (I2C_LOCATION_T &loc)
 void I2C_INTERFACE_C::Start1115 (I2C_DEVICE_T& device)
     {
     I2C_LOCATION_T& loc = device.pBoard->Board;
-    uint16_t val =
-          (ADS1115_OS_START_SINGLE       << ADS1115_OS_FLAG_POS)        \
-       |  (device.DtoAain                << ADS1115_MUX0_DAT_POS)       \
-       |  (ADS1115_PGA_6_144             << ADS1115_PGA0_DAT_POS)       \
-       |  (ADS1115_MODE_SINGLE           << ADS1115_MODE_FLAG_POS)      \
-       |  (ADS1115_DR_128_SPS            << ADS1115_DR0_DAT_POS)        \
-       |  (ADS1115_COMP_MODE_TRADITIONAL << ADS1115_COMP_MODE_FLAG_POS) \
-       |  (ADS1115_COMP_POL_LOW          << ADS1115_COMP_POL_FLAG_POS)  \
-       |  (ADS1115_COMP_LAT_NO_LATCH     << ADS1115_COMP_LAT_FLAG_POS)  \
-       |  (ADS1115_COMP_QUE_DISABLE      << ADS1115_COMP_QUE0_DAT_POS);
+    uint16_t val = ADS1115_REG::START_OR_READY
+                 | ADS1115_REG::InputToGround (device.DtoAain)
+                 | ADS1115_REG::RANGE_6V144
+                 | ADS1115_REG::SINGLE_SHOT
+                 | ADS1115_REG::RATE_128_SPS
+                 | ADS1115_REG::COMPARATOR_OFF;
 
-    WriteRegisterWord (loc.Port, ADS1115_CONFIG_REG_ADDR, val);
+    WriteRegisterWord (loc.Port, ADS1115_REG::CONFIG, val);
     }
 
 //#######################################################################
@@ -493,7 +493,7 @@ void I2C_INTERFACE_C::Write857x (I2C_BOARD_T& board)
     String str;
     if ( _DebugI2C )
         {
-        for (uint8_t z;  z < board.NumberDigital;  z++)
+        for (uint8_t z = 0;  z < board.NumberDigital;  z++)
             str += ( ((board.BitWord >> z) & 1) ) ? " 1" : " 0";
         }
     DBGDIG ("%d:%d:%#3.3x%c write %s  %s",
@@ -518,7 +518,7 @@ void I2C_INTERFACE_C::Write23008 (I2C_BOARD_T& board)
     String str;
     if ( _DebugI2C )
         {
-        for (uint8_t z;  z < board.NumberDigital;  z++)
+        for (uint8_t z = 0;  z < board.NumberDigital;  z++)
             str += ( ((board.BitWord >> z) & 1) ) ? " 1" : " 0";
         }
     DBGDIG ("%d:%d:%#3.3x%c write %s  %s",
@@ -542,7 +542,7 @@ void I2C_INTERFACE_C::Write9536 (I2C_BOARD_T& board)
     String str;
     if ( _DebugI2C )
         {
-        for (uint8_t z;  z < board.NumberDigital;  z++)
+        for (uint8_t z = 0;  z < board.NumberDigital;  z++)
             str += ( ((board.BitWord >> z) & 3) ) ? " 1" : " 0";
         }
     DBGDIG ("%d:%d:%#3.3x%c write %s  %s",
@@ -600,9 +600,6 @@ void I2C_INTERFACE_C::WritePageEeprom (I2C_LOCATION_T& loc, uint8_t* source, int
 
 //#######################################################################
 //#######################################################################
-// return:  n = Number of devices found
-//         -1 = Total failure
-//          0 = No devices found
 int I2C_INTERFACE_C::Begin (I2C_LOCATION_T* p_location, COMPONENT mux, uint64_t clock, int sda, int scl)
     {
     int     total = 0;
@@ -858,11 +855,12 @@ void I2C_INTERFACE_C::Loop ()
         I2C_LOCATION_T& loc = _pDevice[_AtoD_loopDevice].pBoard->Board;
 
         BusMux (loc);
-        val = ReadRegister16 (loc.Port, ADS1115_CONFIG_REG_ADDR);
-        if ( val & (1 << ADS1115_OS_FLAG_POS) )
+        val = ReadRegister16 (loc.Port, ADS1115_REG::CONFIG);
+        if ( val & ADS1115_REG::START_OR_READY )
             {
-            val = ReadRegister16 (loc.Port, ADS1115_CONVERSION_REG_ADDR);
-            _CallbackAtoD (val);
+            val = ReadRegister16 (loc.Port, ADS1115_REG::CONVERSION);
+            if ( _CallbackAtoD != nullptr )
+                _CallbackAtoD (val);
             }
         }
     }
