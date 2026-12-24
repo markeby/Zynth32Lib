@@ -36,7 +36,7 @@ public:
 
     //#######################################################################
     /*!
-    @brief  Setup heartbeat LED configuration
+    @brief  Setup heartbeat LED configuration.  Must be called from setup () before using Start () or End ()
     @param  gpio_pin    Processor GPIO pin assigned to heartbeat LED
     @param  state       Set true for ground referenced LED and false if LED reference to 3.3 ot 5 volts
     */

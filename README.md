@@ -25,7 +25,10 @@ git clone https://github.com/markeby/Zynth32Lib.git
 
 ## Timing
 
-The LFOs and envelopes get their time step from `ZyTime`, so call `ZyTime.Start ()` at the top of `loop ()` and `ZyTime.End ()` at the bottom. Call `ZyTime.Begin (pin, state)` in `setup ()` to use a heartbeat LED, where `state` is the level that turns the LED on.
+The LFOs and envelopes get their time step from `ZyTime`, which must be set up before it is used:
+
+1. Call `ZyTime.Begin (pin, state)` once in `setup ()`. **This is required before `Start ()` or `End ()`.** `pin` is the GPIO for the heartbeat LED, and `state` is the level that turns the LED on.
+2. Call `ZyTime.Start ()` at the top of `loop ()` and `ZyTime.End ()` at the bottom.
 
 ## Software LFO
 
@@ -37,6 +40,7 @@ LFO_STACK_C Lfo (2);                // number of channels
 
 void setup ()
     {
+    ZyTime.Begin     (2, HIGH);     // heartbeat LED pin and its on level
     Lfo.Create       (1);           // channels are numbered from 1
     Lfo.SetFrequency (1, 0.5f);     // Hz
     }
@@ -50,7 +54,7 @@ void loop ()
     }
 ```
 
-The [LfoPlot](examples/LfoPlot/LfoPlot.ino) example draws two LFOs in the Serial Plotter and needs no extra hardware.
+The [LfoPlot](examples/LfoPlot/LfoPlot.ino) example draws two LFOs in the Serial Plotter and needs no extra hardware. Set its heartbeat pin to suit your board.
 
 ## I2C devices and envelopes
 
@@ -75,6 +79,7 @@ uint8_t     UseCount = 0;
 void setup ()
     {
     Serial.begin (115200);
+    ZyTime.Begin (2, HIGH);                     // heartbeat LED pin and its on level
     if ( I2cDevices.Begin (Boards, PCA9848, I2C_SPEED_1000) < 1 )
         {
         Serial.println ("I2C boards not found");
