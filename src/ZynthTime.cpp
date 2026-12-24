@@ -10,11 +10,12 @@
  * @copyright MIT License.  See the LICENSE file.
  */
 #include <Arduino.h>
+#include <esp_timer.h>
 #include <ZynthTime.h>
 
 //#######################################################################
     ZYNTH_TIME_C::ZYNTH_TIME_C () : _RunTime (0), _EndTime (0), _DeltaTimeMicro (0.0f), _DeltaTimeMilli (0.0f),  _DeltaTimeMilliAverage (0.0f),
-                                    _DeltaExecutionAverage (0.0f),  _LongestTimeMilli (0.0f), _FailAlert  (false),  _SkipLongest (1000), _HeartBeatGPIO (2)
+                                    _LongestTimeMilli (0.0f), _FailAlert  (false),  _SkipLongest (1000), _HeartBeatGPIO (2)
     {
     }
 
@@ -26,7 +27,7 @@ void ZYNTH_TIME_C::Start (void)
     static uint64_t icount         = 0;
     static uint32_t counter0       = 1;
 
-    _RunTime = micros ();
+    _RunTime = esp_timer_get_time ();
     _DeltaTimeMicro = (int)(_RunTime - strt);
     _DeltaTimeMilli = MICRO_TO_MILLI (_DeltaTimeMicro);
     if ( _DeltaTimeMilliAverage == 0 )
@@ -79,15 +80,6 @@ void ZYNTH_TIME_C::Begin (uint8_t val, bool state)
 //    pinMode      (_HeartBeatGPIO, OUTPUT_OPEN_DRAIN);
     pinMode      (_HeartBeatGPIO, OUTPUT);
     digitalWrite (_HeartBeatGPIO, !_HeartBeatOn);      // LED off
-    }
-
-//#######################################################################
-void ZYNTH_TIME_C::End (void)
-    {
-    _EndTime = micros ();
-    float   zf = _EndTime - _RunTime;
-
-    _DeltaExecutionAverage = (_DeltaExecutionAverage + MICRO_TO_MILLI (zf)) / 2;
     }
 
 //#######################################################################

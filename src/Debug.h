@@ -83,18 +83,17 @@ char* ErrorStringI2C (int err);
 void  BootDebug      (void);
 
 /**
- * @brief Turn off the location text of #PAUSE and #Dbg.
+ * @brief Turn #PAUSE and #Dbg off or on.
  * @param [in] state True for off.
- * @note It has no effect on the message functions.  #PAUSE still waits, and #Dbg still
- *       prints the value.
+ * @note It has no effect on the message functions.
  */
 void  DebugDisable   (bool state);
 
-/// Print the file and line, then wait for a key from the serial monitor.
-#define PAUSE    {if (!__Debug_Off__) printf("--- %s:%d\n",__FILE_NAME__,__LINE__);while(!Serial.available ()) continue;char s=Serial.read();}
+/// Print the file and line, then wait for a key from the serial monitor.  Does nothing after DebugDisable (true).
+#define PAUSE    {if (!__Debug_Off__) {printf("--- %s:%d\n",__FILE_NAME__,__LINE__);while(!Serial.available ()) continue;Serial.read();}}
 
-/// Print the file, the line, and the name and value of a variable.
-#define Dbg(x)  {if (!__Debug_Off__) Serial.printf("==> %s:%d %s = ",__FILE_NAME__,__LINE__, #x); Serial.println(x);}
+/// Print the file, the line, and the name and value of a variable.  Does nothing after DebugDisable (true).
+#define Dbg(x)  {if (!__Debug_Off__) {Serial.printf("==> %s:%d %s = ",__FILE_NAME__,__LINE__, #x); Serial.println(x);}}
 
 /// Print an empty line.
 #define DbgN    {printf("\n");}

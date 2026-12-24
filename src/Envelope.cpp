@@ -95,6 +95,16 @@ ENVELOPE_C::ENVELOPE_C (uint8_t index, String name, uint16_t device, uint16_t de
     _DeviceRange        = device_range;
     _TremoloWheel       = false;
     _TremoloWheelLevel  = 0.0f;
+    _TremoloMaxLevel    = 0.0f;
+    _TremoloInvert      = false;
+    _Damper             = false;
+    _PeakLevel          = false;
+    _NoDecay            = false;
+    _Delta              = 0.0f;
+    _Sustain            = 0.0f;
+    _Timer              = 0.0f;
+    _TargetTime         = 0.0f;
+    _LoopTimer          = 0.0f;
     _LevelDelta         = 0;
     _LoopTime           = 0.0f;
     _Looper             = false;
