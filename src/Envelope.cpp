@@ -4,6 +4,11 @@
 // Creator:    markeby
 // Date:       6/25/2024
 //#######################################################################
+/**
+ * @file Envelope.cpp
+ * @brief Implementation of ENVELOPE_C and ENV_GENERATOR_C.
+ * @copyright MIT License.  See the LICENSE file.
+ */
 //host libraries
 #include <Arduino.h>
 
@@ -17,14 +22,19 @@ using namespace std;
 
 
 #ifdef DEBUG_SYNTH
+/// Label for debug output.
 static const char* Label = "ENV";
+/// Debug message from an envelope, shown when ENV_GENERATOR_C::Debug is on.
 #define DBG(args...)  {if (debugENV){DebugMsgF(Label,_Index,_Name,stateLabel[(int)_State],args); } }
 #else
 #define DBG(args...)
 #endif
 
+/// Names of the ::ESTATE values for debug output.
 static char* stateLabel[] = { "IDLE", "START", "ATTACK", "DECAY", "SUSTAIN", "RELEASE" };
+/// Time taken off the attack and decay in mSec.
 #define TIME_THRESHOLD  0.0
+/// Debug output is on.
 static bool debugENV = false;
 
 //#######################################################################
@@ -414,5 +424,5 @@ void ENVELOPE_C::Process ()
     }
 
 //#######################################################################
-ENV_GENERATOR_C EnvelopeGenerator;  //Envelope generator spawn tool
+ENV_GENERATOR_C EnvelopeGenerator;
 

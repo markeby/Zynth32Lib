@@ -122,6 +122,10 @@ void loop ()
 | TCA9536 | 4 digital outputs with pull-ups |
 | AT24C08 | 1 KB EEPROM (`AT24C08osc`) |
 
+## Documentation
+
+The source is fully commented for [Doxygen](https://www.doxygen.nl). To build the reference pages, run `doxygen` in the library folder and open `docs/html/index.html`.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

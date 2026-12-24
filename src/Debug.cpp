@@ -4,6 +4,11 @@
 // Creator:    markeby
 // Date:       3/17/2023
 //#######################################################################
+/**
+ * @file Debug.cpp
+ * @brief Implementation of the debug and error messages.
+ * @copyright MIT License.  See the LICENSE file.
+ */
 #include <vector>
 #include "Debug.h"
 
@@ -119,17 +124,20 @@ char* ErrorStringI2C (int err)
     }
 
 //#######################################################################
-static const char* esp_rst_unknown      = "Reset reason not determined";
-static const char* esp_rst_poweron      = "Reset power-on";
-static const char* esp_rst_sw           = "Software reset esp_restart";
-static const char* esp_rst_panic        = "Software reset exception/panic";
-static const char* esp_rst_int_wdt      = "Reset interrupt watchdog";
-static const char* esp_rst_task_wdt     = "Reset task watchdog";
-static const char* esp_rst_wdt          = "Reset other watchdogs";
-static const char* esp_rst_deepsleep    = "Reset exiting deep sleep";
-static const char* esp_rst_brownout     = "Brownout reset";
-static const char* esp_rst_sdio         = "Reset over SDIO";
-static const char* esp_rst_not_known    = "Reset uknown reason";
+/// @name Texts for the reset reasons
+/// @{
+static const char* esp_rst_unknown      = "Reset reason not determined";      ///< Text for ESP_RST_UNKNOWN
+static const char* esp_rst_poweron      = "Reset power-on";                   ///< Text for ESP_RST_POWERON
+static const char* esp_rst_sw           = "Software reset esp_restart";       ///< Text for ESP_RST_SW
+static const char* esp_rst_panic        = "Software reset exception/panic";   ///< Text for ESP_RST_PANIC
+static const char* esp_rst_int_wdt      = "Reset interrupt watchdog";         ///< Text for ESP_RST_INT_WDT
+static const char* esp_rst_task_wdt     = "Reset task watchdog";              ///< Text for ESP_RST_TASK_WDT
+static const char* esp_rst_wdt          = "Reset other watchdogs";            ///< Text for ESP_RST_WDT
+static const char* esp_rst_deepsleep    = "Reset exiting deep sleep";         ///< Text for ESP_RST_DEEPSLEEP
+static const char* esp_rst_brownout     = "Brownout reset";                   ///< Text for ESP_RST_BROWNOUT
+static const char* esp_rst_sdio         = "Reset over SDIO";                  ///< Text for ESP_RST_SDIO
+static const char* esp_rst_not_known    = "Reset uknown reason";              ///< Text for any other reason
+/// @}
 
 //#######################################################################
 void BootDebug ()

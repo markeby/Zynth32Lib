@@ -4,6 +4,11 @@
 // Creator:    markeby
 // Date:       9/4/2023
 //#######################################################################
+/**
+ * @file I2Cdevices.cpp
+ * @brief Implementation of ZYNTH_I2C::I2C_INTERFACE_C.
+ * @copyright MIT License.  See the LICENSE file.
+ */
 //host libraries
 #include <Arduino.h>
 #include <Wire.h>
@@ -18,13 +23,17 @@
 using namespace ZYNTH_I2C;
 
 #ifdef DEBUG_SYNTH
-static const char* LabelDA = "I2C-DA";
-static const char* LabelAD = "I2C-AD";
-static const char* LabelDI = "I2C-DI";
-static const char* LabelMX = "I2C-MUX";
+static const char* LabelDA = "I2C-DA";      ///< Label for D/A messages
+static const char* LabelAD = "I2C-AD";      ///< Label for A/D messages
+static const char* LabelDI = "I2C-DI";      ///< Label for digital output messages
+static const char* LabelMX = "I2C-MUX";     ///< Label for multiplexer messages
+/// Debug message for D/A work.
 #define DBGDA(args...) {if(_DebugI2C){DebugMsg(LabelDA,DEBUG_NO_INDEX,args);}}
+/// Debug message for A/D and register work.
 #define DBGAD(args...) {if(_DebugI2C){DebugMsg(LabelAD,DEBUG_NO_INDEX,args);}}
+/// Debug message for digital output work.
 #define DBGDIG(args...) {if(_DebugI2C){DebugMsg(LabelDI,DEBUG_NO_INDEX,args);}}
+/// Debug message for multiplexer work.
 #define DBGMUX(args...) {if(_DebugI2C){DebugMsg(LabelMX,DEBUG_NO_INDEX,args);}}
 #else
 #define DBGDA(args...)
@@ -32,8 +41,10 @@ static const char* LabelMX = "I2C-MUX";
 #define DBGDIG(args...)
 #define DBGMUX(args...)
 #endif
-static const char* LabelError = "I2C";
+static const char* LabelError = "I2C";      ///< Label for error messages
+/// Error message with the name of the function.
 #define ERROR(args...) {ErrorMsg (LabelError, __FUNCTION__, args);}
+/// Error message that is only shown when debug output is on.
 #define DBGERROR(args...) {if(_DebugI2C){ErrorMsg (LabelError, __FUNCTION__, args);}}
 
 //#######################################################################
@@ -589,9 +600,6 @@ void I2C_INTERFACE_C::WritePageEeprom (I2C_LOCATION_T& loc, uint8_t* source, int
 
 //#######################################################################
 //#######################################################################
-// return:  n = Number of devices found
-//         -1 = Total failure
-//          0 = No devices found
 int I2C_INTERFACE_C::Begin (I2C_LOCATION_T* p_location, COMPONENT mux, uint64_t clock, int sda, int scl)
     {
     int     total = 0;
