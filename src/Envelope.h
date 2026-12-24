@@ -64,12 +64,6 @@ enum class DAMPER_MODE : byte
     MAX             ///< Number of modes.  Not a mode itself.
     };
 
-//###########################################
-// Default output scaling macro
-//###########################################
-/// @bug Incomplete, so it does not compile when used.  Nothing uses it.
-#define FromUnityDA(vf) (vf * )
-
 //#######################################################################
 /**
  * @class ENVELOPE_C

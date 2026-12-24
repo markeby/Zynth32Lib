@@ -54,7 +54,7 @@ static const char* LabelError = "I2C";      ///< Label for error messages
     _DebugI2C         = false;
     _CallbackAtoD     = nullptr;
     _pBoard           = nullptr;
-    _AtoD_loopDevice  = 0;
+    _AtoD_loopDevice  = -1;
     _CurrentCluster   = -1;
     _CurrentSlice     = -1;
     }
@@ -392,7 +392,7 @@ void I2C_INTERFACE_C::Init1115 (I2C_LOCATION_T &loc)
     WriteRegisterWord (loc.Port, ADS1115_REG::CONFIG, ADS1115_REG::CONFIG_RESET & ~ADS1115_REG::START_OR_READY);
     WriteRegisterWord (loc.Port, ADS1115_REG::LO_THRESH, ADS1115_REG::LO_THRESH_RESET);
     WriteRegisterWord (loc.Port, ADS1115_REG::HI_THRESH, ADS1115_REG::HI_THRESH_RESET);
-    _AtoD_loopDevice = 0;
+    _AtoD_loopDevice = -1;
     }
 
 //#######################################################################
@@ -850,7 +850,7 @@ void I2C_INTERFACE_C::Loop ()
     {
     int16_t val;
 
-    if ( _AtoD_loopDevice > 0 )
+    if ( _AtoD_loopDevice >= 0 )
         {
         I2C_LOCATION_T& loc = _pDevice[_AtoD_loopDevice].pBoard->Board;
 

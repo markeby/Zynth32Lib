@@ -10,6 +10,7 @@
  * @copyright MIT License.  See the LICENSE file.
  */
 #include <Arduino.h>
+#include <esp_timer.h>
 #include <ZynthTime.h>
 
 //#######################################################################
@@ -26,7 +27,7 @@ void ZYNTH_TIME_C::Start (void)
     static uint64_t icount         = 0;
     static uint32_t counter0       = 1;
 
-    _RunTime = micros ();
+    _RunTime = esp_timer_get_time ();
     _DeltaTimeMicro = (int)(_RunTime - strt);
     _DeltaTimeMilli = MICRO_TO_MILLI (_DeltaTimeMicro);
     if ( _DeltaTimeMilliAverage == 0 )
@@ -84,7 +85,7 @@ void ZYNTH_TIME_C::Begin (uint8_t val, bool state)
 //#######################################################################
 void ZYNTH_TIME_C::End (void)
     {
-    _EndTime = micros ();
+    _EndTime = esp_timer_get_time ();
     float   zf = _EndTime - _RunTime;
 
     _DeltaExecutionAverage = (_DeltaExecutionAverage + MICRO_TO_MILLI (zf)) / 2;

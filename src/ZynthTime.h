@@ -83,7 +83,6 @@ public:
     /**
      * @brief Get the time since power up, as measured by the last call to Start.
      * @return Time in microseconds.
-     * @note It comes from micros (), so it goes back to 0 about every 71.6 minutes.
      */
     uint64_t TotalRunningTime ()
         {

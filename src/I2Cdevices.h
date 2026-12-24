@@ -153,7 +153,7 @@ namespace ZYNTH_I2C
         I2C_DEVICE_T*   _pDevice;                                   ///< All channels
         int             _DeviceCount;                               ///< Number of channels
         int             _BoardCount;                                ///< Number of boards
-        ushort          _AtoD_loopDevice;                           ///< A/D channel being converted, 0 for none
+        int             _AtoD_loopDevice;                           ///< A/D channel being converted, -1 for none
         CallbackUShort  _CallbackAtoD;                              ///< User function for A/D results
         int             _CurrentCluster;                            ///< Selected multiplexer chip, -1 for none
         int             _CurrentSlice;                              ///< Selected multiplexer output, -1 for none
@@ -170,12 +170,6 @@ namespace ZYNTH_I2C
          * @param [in] plocation Table of boards, ending with #NULL_COMP.
          */
         void     BuildTables        (I2C_LOCATION_T* plocation);
-        /**
-         * @brief Declared but not written.  Use ErrorStringI2C.
-         * @param [in] err Result code.
-         * @return Nothing, as there is no function body.
-         */
-        char*    ErrorString        (int err);
         /**
          * @brief Connect the bus to the multiplexer output of a board, if it is not already.
          * @param [in] loc Board to connect to.
@@ -383,13 +377,8 @@ namespace ZYNTH_I2C
         /**
          * @brief Start a conversion.  Loop hands the result to the callback.
          * @param [in] device A/D channel number.
-         * @note The result of channel 0 is never handed over, because Loop takes 0 to mean none.
          */
         void StartAtoD          (short device);
-        /**
-         * @brief Declared but not written.  Using it gives a link error.
-         */
-        void AnalogClear        (void);
         /**
          * @brief Send all changed values to the boards.
          */
