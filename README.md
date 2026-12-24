@@ -27,8 +27,8 @@ git clone https://github.com/markeby/Zynth32Lib.git
 
 The LFOs and envelopes get their time step from `ZyTime`, which must be set up before it is used:
 
-1. Call `ZyTime.Begin (pin, state)` once in `setup ()`. **This is required before `Start ()` or `End ()`.** `pin` is the GPIO for the heartbeat LED, and `state` is the level that turns the LED on.
-2. Call `ZyTime.Start ()` at the top of `loop ()` and `ZyTime.End ()` at the bottom.
+1. Call `ZyTime.Begin (pin, state)` once in `setup ()`. **This is required before `Start ()`.** `pin` is the GPIO for the heartbeat LED, and `state` is the level that turns the LED on.
+2. Call `ZyTime.Start ()` at the top of `loop ()`.
 
 ## Software LFO
 
@@ -50,7 +50,6 @@ void loop ()
     ZyTime.Start ();
     Lfo.Process  ();
     float level = *Lfo.Output (1);  // -1 to +1
-    ZyTime.End   ();
     }
 ```
 
@@ -100,7 +99,6 @@ void loop ()
     {
     ZyTime.Start ();
     EnvelopeGenerator.Loop ();                  // also sends changes to the I2C devices
-    ZyTime.End ();
     }
 ```
 

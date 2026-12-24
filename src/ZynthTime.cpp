@@ -14,7 +14,7 @@
 #include <ZynthTime.h>
 
 //#######################################################################
-    ZYNTH_TIME_C::ZYNTH_TIME_C () : _RunTime (0), _EndTime (0), _DeltaTimeMicro (0.0f), _DeltaTimeMilli (0.0f),  _DeltaTimeMilliAverage (0.0f),
+    ZYNTH_TIME_C::ZYNTH_TIME_C () : _RunTime (0), _DeltaTimeMicro (0.0f), _DeltaTimeMilli (0.0f),  _DeltaTimeMilliAverage (0.0f),
                                     _LongestTimeMilli (0.0f), _FailAlert  (false),  _SkipLongest (1000), _HeartBeatGPIO (2)
     {
     }

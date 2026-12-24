@@ -31,14 +31,13 @@
  * @details The library creates one object of this class, #ZyTime.  The oscillators and
  *          envelopes take their time from it.
  *
- *          Call Begin once in setup (), Start at the top of loop () and End at the bottom.
- * @warning Begin is required before Start or End is used.
+ *          Call Begin once in setup () and Start at the top of loop ().
+ * @warning Begin is required before Start is used.
  */
 class ZYNTH_TIME_C
     {
 private:
     uint64_t    _RunTime;                   ///< Time of the last call to Start in uSec
-    uint64_t    _EndTime;                   ///< Time of the last call to End in uSec
     float       _DeltaTimeMicro;            ///< Time between the last two calls to Start in uSec
     float       _DeltaTimeMilli;            ///< Same in mSec
     float       _DeltaTimeMilliAverage;     ///< Average time between calls to Start in mSec
@@ -57,7 +56,7 @@ public:
 
     //#######################################################################
     /**
-     * @brief Set up the heartbeat LED.  Must be called from setup () before Start or End is used.
+     * @brief Set up the heartbeat LED.  Must be called from setup () before Start is used.
      * @param [in] gpio_pin GPIO pin of the LED.
      * @param [in] state Level that turns the LED on: HIGH when it is wired to ground, LOW when
      *             it is wired to the supply.
@@ -70,13 +69,6 @@ public:
      * @details Measures the time since the last call, updates the statistics and runs the LED.
      */
     void Start ();
-
-    //#######################################################################
-    /**
-     * @brief Mark the end of a pass.  Call this at the bottom of loop ().
-     * @details Updates the average execution time.
-     */
-    void End   ();
 
     //#######################################################################
     /**
@@ -110,7 +102,7 @@ public:
 
     //#######################################################################
     /**
-     * @brief Get the longest time between calls to Start, then clear it and both averages.
+     * @brief Get the longest time between calls to Start, then clear it and the average.
      * @details Passes of 100 ms or more are left out.
      * @return Time in milliseconds.
      */
