@@ -13,7 +13,6 @@ EnvelopeGenerator	KEYWORD1
 I2cDevices	KEYWORD1
 DeltaTimeMS	KEYWORD2
 DeltaTimeAvg	KEYWORD2
-DeltaTimeExecAvg	KEYWORD2
 LongestTime	KEYWORD2
 SkipLongest	KEYWORD2
 SetFailMode	KEYWORD2
